@@ -46,3 +46,7 @@ example
 .agents/
 .claude/
 skills-lock.json
+
+# Local build logs
+eas-build-output.log
+*.log
