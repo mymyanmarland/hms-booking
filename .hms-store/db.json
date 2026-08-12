@@ -1,0 +1,37 @@
+{
+  "users": {
+    "demo@hms.local": {
+      "id": "demo-user-id",
+      "email": "demo@hms.local",
+      "name": "Demo User",
+      "passwordHash": "d124aec531d036324631cb7523a17dc2d3b0c43c3036fc25191e7243903056162ba5624bb9429312ce834c066e56b964bb6314b8de2808f1a5189d2591fdfb1e",
+      "passwordSalt": "demo-salt-fixed",
+      "createdAt": 1786569691279
+    },
+    "jane@test.local": {
+      "id": "0a706faab1f16ee8cad3d385991e78d3",
+      "email": "jane@test.local",
+      "name": "Jane Doe",
+      "passwordHash": "35e7e68b6cd8600f6182601f8081cba41d8b04de06f0d912cc23f7dd6e507819bb654b31d3bd6d5fb431daa16aad9a4d69a22a5c73204758d0074d5f1cfd7783",
+      "passwordSalt": "732e31a51a89675e0f92c87e043f81d8",
+      "createdAt": 1786569751976
+    }
+  },
+  "sessions": {
+    "832b1282ba1b9c0834e9988e525a4d849cb668609a2ba9200e9cc322c731a31e": {
+      "token": "832b1282ba1b9c0834e9988e525a4d849cb668609a2ba9200e9cc322c731a31e",
+      "email": "demo@hms.local",
+      "createdAt": 1786569707531
+    },
+    "3d2e9c6593c5d0fe3f5d40209732be3e0b9afa032f76f099cf05d5d124deec84": {
+      "token": "3d2e9c6593c5d0fe3f5d40209732be3e0b9afa032f76f099cf05d5d124deec84",
+      "email": "jane@test.local",
+      "createdAt": 1786569751977
+    },
+    "bc6ee2da457f23ca7ef64cf923a4a20262db96fab06133089bb12a3e921caedb": {
+      "token": "bc6ee2da457f23ca7ef64cf923a4a20262db96fab06133089bb12a3e921caedb",
+      "email": "jane@test.local",
+      "createdAt": 1786569795266
+    }
+  }
+}

@@ -31,7 +31,11 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
-  const { user, signOut } = useAuthContext();
+  const { user, isLoading, signOut } = useAuthContext();
+
+  if (isLoading) {
+    return null;
+  }
 
   if (!user) {
     return <Redirect href="/login" />;

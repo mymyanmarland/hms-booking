@@ -1,11 +1,10 @@
 import { useAuthContext } from '@/lib/auth/provider';
 
 export function useSession() {
-  const { refreshSession } = useAuthContext();
-
-  async function refresh() {
-    await refreshSession();
-  }
-
-  return { refresh };
+  const { user, isLoading, refreshSession } = useAuthContext();
+  return {
+    data: user ? { user } : null,
+    isLoading,
+    refresh: refreshSession,
+  };
 }

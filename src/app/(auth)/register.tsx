@@ -6,6 +6,7 @@ import { AuthFooter } from '@/components/auth/AuthFooter';
 import { AuthScreen } from '@/components/auth/AuthScreen';
 import { AuthTextField } from '@/components/auth/AuthTextField';
 import { GlassCard } from '@/components/auth/GlassCard';
+import { OtpStep } from '@/components/auth/OtpStep';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { SecondaryButton } from '@/components/auth/SecondaryButton';
 import { Spacing } from '@/constants/theme';
@@ -16,10 +17,13 @@ import {
   type FieldErrors,
 } from '@/lib/auth/validators';
 
+type Phase = 'input' | 'otp';
+
 export default function RegisterScreen() {
   const router = useRouter();
-  const { signUp: authSignUp, refreshSession } = useAuthContext();
+  const { signUp, verifySignUpOtp, refreshSession } = useAuthContext();
 
+  const [phase, setPhase] = useState<Phase>('input');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +35,11 @@ export default function RegisterScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
+  function resetToInput() {
+    setPhase('input');
+    setFormError(null);
+  }
+
   async function handleSubmit() {
     setFormError(null);
     const next = validateRegister({ name, email, password, confirmPassword });
@@ -39,18 +48,30 @@ export default function RegisterScreen() {
 
     setSubmitting(true);
     try {
-      const result = await authSignUp(email.trim(), password, name.trim());
-      if (result?.error) {
+      const result = await signUp(email.trim(), password, name.trim());
+      if (result.error) {
         setFormError(result.error.message ?? 'Unable to create account');
         return;
       }
-      await refreshSession();
-      router.replace('/');
+      setPhase('otp');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to create account. Try again.');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleResendOtp() {
+    return signUp(email.trim(), password, name.trim());
+  }
+
+  async function handleVerifyOtp(otp: string) {
+    const result = await verifySignUpOtp(email.trim(), otp, password);
+    if (result.error) {
+      return { error: result.error };
+    }
+    router.replace('/');
+    return {};
   }
 
   async function handleGoogle() {
@@ -73,86 +94,104 @@ export default function RegisterScreen() {
 
       <GlassCard>
         <View style={styles.titleBlock}>
-          <Text style={styles.title}>Create account</Text>
-          <Text style={styles.subtitle}>Sign up to start booking</Text>
+          <Text style={styles.title}>
+            {phase === 'otp' ? 'Verify your email' : 'Create account'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {phase === 'otp'
+              ? `We sent a 6-digit code to ${email.trim()}`
+              : 'Sign up to start booking'}
+          </Text>
         </View>
 
-        <View style={styles.form}>
-          <AuthTextField
-            label="Full name"
-            value={name}
-            onChangeText={setName}
-            error={errors.name}
-            autoCapitalize="words"
-            autoComplete="name"
-            textContentType="name"
+        {phase === 'otp' ? (
+          <OtpStep
+            email={email.trim()}
+            mode="sign-up"
+            onVerify={handleVerifyOtp}
+            onResend={handleResendOtp}
+            onChangeEmail={resetToInput}
           />
-          <AuthTextField
-            label="Email"
-            value={email}
-            onChangeText={setEmail}
-            error={errors.email}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-          />
-          <AuthTextField
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            error={errors.password}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoComplete="password-new"
-            textContentType="newPassword"
-            rightAdornment={
-              <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={Spacing.two}>
-                <Text style={styles.adornment}>
-                  {showPassword ? 'Hide' : 'Show'}
-                </Text>
-              </Pressable>
-            }
-          />
-          <AuthTextField
-            label="Confirm password"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            error={errors.confirmPassword}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            textContentType="newPassword"
-          />
+        ) : (
+          <View style={styles.form}>
+            <AuthTextField
+              label="Full name"
+              value={name}
+              onChangeText={setName}
+              error={errors.name}
+              autoCapitalize="words"
+              autoComplete="name"
+              textContentType="name"
+            />
+            <AuthTextField
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              error={errors.email}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+            />
+            <AuthTextField
+              label="Password"
+              value={password}
+              onChangeText={setPassword}
+              error={errors.password}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoComplete="password-new"
+              textContentType="newPassword"
+              rightAdornment={
+                <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={Spacing.two}>
+                  <Text style={styles.adornment}>
+                    {showPassword ? 'Hide' : 'Show'}
+                  </Text>
+                </Pressable>
+              }
+            />
+            <AuthTextField
+              label="Confirm password"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              error={errors.confirmPassword}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              textContentType="newPassword"
+            />
 
-          {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+            {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
-          <PrimaryButton
-            title="Create account"
-            onPress={handleSubmit}
-            loading={submitting}
-            disabled={googleSubmitting}
-          />
+            <PrimaryButton
+              title="Create account"
+              onPress={handleSubmit}
+              loading={submitting}
+              disabled={googleSubmitting}
+            />
 
-          <View style={styles.dividerRow}>
-            <View style={styles.divider} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.divider} />
+            <View style={styles.dividerRow}>
+              <View style={styles.divider} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.divider} />
+            </View>
+
+            <SecondaryButton
+              title="Continue with Google"
+              onPress={handleGoogle}
+              loading={googleSubmitting}
+              disabled={submitting}
+            />
           </View>
-
-          <SecondaryButton
-            title="Continue with Google"
-            onPress={handleGoogle}
-            loading={googleSubmitting}
-            disabled={submitting}
-          />
-        </View>
+        )}
       </GlassCard>
 
-      <AuthFooter
-        prompt="Already have an account?"
-        actionLabel="Sign in"
-        onPress={() => router.replace('/login')}
-      />
+      {phase === 'input' ? (
+        <AuthFooter
+          prompt="Already have an account?"
+          actionLabel="Sign in"
+          onPress={() => router.replace('/login')}
+        />
+      ) : null}
     </AuthScreen>
   );
 }

@@ -1,0 +1,18 @@
+{
+  "f9d7652a3109bdefb10bd05d583c61e1": {
+    "id": "f9d7652a3109bdefb10bd05d583c61e1",
+    "email": "demo@hms.local",
+    "otp": "179682",
+    "purpose": "login",
+    "expiresAt": 1786570611171,
+    "attempts": 0
+  },
+  "66ccc891c2b21901f178441f8a4c00af": {
+    "id": "66ccc891c2b21901f178441f8a4c00af",
+    "email": "demo@hms.local",
+    "otp": "932461",
+    "purpose": "login",
+    "expiresAt": 1786570851025,
+    "attempts": 0
+  }
+}

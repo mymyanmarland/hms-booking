@@ -6,6 +6,7 @@ import { AuthFooter } from '@/components/auth/AuthFooter';
 import { AuthScreen } from '@/components/auth/AuthScreen';
 import { AuthTextField } from '@/components/auth/AuthTextField';
 import { GlassCard } from '@/components/auth/GlassCard';
+import { OtpStep } from '@/components/auth/OtpStep';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { SecondaryButton } from '@/components/auth/SecondaryButton';
 import { Spacing } from '@/constants/theme';
@@ -16,10 +17,18 @@ import {
   type FieldErrors,
 } from '@/lib/auth/validators';
 
+type Phase = 'input' | 'otp';
+
 export default function LoginScreen() {
   const router = useRouter();
-  const { signIn: authSignIn, refreshSession } = useAuthContext();
+  const {
+    signIn,
+    signInWithOtp,
+    verifySignInOtp,
+    refreshSession,
+  } = useAuthContext();
 
+  const [phase, setPhase] = useState<Phase>('input');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -28,7 +37,12 @@ export default function LoginScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
-  async function handleSubmit() {
+  function resetToInput() {
+    setPhase('input');
+    setFormError(null);
+  }
+
+  async function handleSignInSubmit() {
     setFormError(null);
     const next = validateLogin({ email, password });
     setErrors(next);
@@ -36,8 +50,8 @@ export default function LoginScreen() {
 
     setSubmitting(true);
     try {
-      const result = await authSignIn(email.trim(), password);
-      if (result?.error) {
+      const result = await signIn(email.trim(), password);
+      if (result.error) {
         setFormError(result.error.message ?? 'Invalid email or password');
         return;
       }
@@ -48,6 +62,42 @@ export default function LoginScreen() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleSendOtp() {
+    setFormError(null);
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setFormError('Enter your email to receive a sign-in code');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const result = await signInWithOtp(trimmed);
+      if (result.error) {
+        setFormError(result.error.message ?? 'Could not send sign-in code');
+        return;
+      }
+      setPhase('otp');
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Could not send sign-in code');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleVerifyOtp(otp: string) {
+    const result = await verifySignInOtp(email.trim(), otp);
+    if (result.error) {
+      return { error: result.error };
+    }
+    await refreshSession();
+    router.replace('/');
+    return {};
+  }
+
+  async function handleResendOtp() {
+    return signInWithOtp(email.trim());
   }
 
   async function handleGoogle() {
@@ -70,80 +120,108 @@ export default function LoginScreen() {
 
       <GlassCard>
         <View style={styles.titleBlock}>
-          <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Login to continue</Text>
+          <Text style={styles.title}>
+            {phase === 'otp' ? 'Enter your code' : 'Welcome back'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {phase === 'otp' ? 'Confirm via email code' : 'Login to continue'}
+          </Text>
         </View>
 
-        <View style={styles.form}>
-          <AuthTextField
-            label="Email"
-            value={email}
-            onChangeText={setEmail}
-            error={errors.email}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
+        {phase === 'otp' ? (
+          <OtpStep
+            email={email.trim()}
+            mode="sign-in"
+            onVerify={handleVerifyOtp}
+            onResend={handleResendOtp}
+            onChangeEmail={resetToInput}
           />
-          <AuthTextField
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            error={errors.password}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoComplete="password"
-            textContentType="password"
-            rightAdornment={
-              <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={Spacing.two}>
-                <Text style={styles.adornment}>
-                  {showPassword ? 'Hide' : 'Show'}
-                </Text>
-              </Pressable>
-            }
-          />
-
-          <View style={styles.forgotRow}>
-            <Link href="/forgot-password" asChild>
-              <Pressable hitSlop={Spacing.two}>
-                {({ pressed }) => (
-                  <Text style={[styles.forgot, pressed && styles.linkPressed]}>
-                    Forgot password?
+        ) : (
+          <View style={styles.form}>
+            <AuthTextField
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              error={errors.email}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+            />
+            <AuthTextField
+              label="Password"
+              value={password}
+              onChangeText={setPassword}
+              error={errors.password}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoComplete="password"
+              textContentType="password"
+              rightAdornment={
+                <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={Spacing.two}>
+                  <Text style={styles.adornment}>
+                    {showPassword ? 'Hide' : 'Show'}
                   </Text>
-                )}
-              </Pressable>
-            </Link>
+                </Pressable>
+              }
+            />
+
+            <View style={styles.forgotRow}>
+              <Link href="/forgot-password" asChild>
+                <Pressable hitSlop={Spacing.two}>
+                  {({ pressed }) => (
+                    <Text style={[styles.forgot, pressed && styles.linkPressed]}>
+                      Forgot password?
+                    </Text>
+                  )}
+                </Pressable>
+              </Link>
+            </View>
+
+            {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+
+            <PrimaryButton
+              title="Log in"
+              onPress={handleSignInSubmit}
+              loading={submitting}
+              disabled={googleSubmitting}
+            />
+
+            <View style={styles.dividerRow}>
+              <View style={styles.divider} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.divider} />
+            </View>
+
+            <SecondaryButton
+              title="Email me a sign-in code"
+              onPress={handleSendOtp}
+              loading={submitting}
+              disabled={googleSubmitting}
+            />
+
+            <Pressable
+              onPress={handleGoogle}
+              disabled={googleSubmitting || submitting}
+              hitSlop={Spacing.two}
+              style={styles.googleRow}>
+              {({ pressed }) => (
+                <Text style={[styles.googleText, pressed && styles.linkPressed]}>
+                  {googleSubmitting ? 'Opening Google...' : 'Continue with Google'}
+                </Text>
+              )}
+            </Pressable>
           </View>
-
-          {formError ? <Text style={styles.formError}>{formError}</Text> : null}
-
-          <PrimaryButton
-            title="Log in"
-            onPress={handleSubmit}
-            loading={submitting}
-            disabled={googleSubmitting}
-          />
-
-          <View style={styles.dividerRow}>
-            <View style={styles.divider} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.divider} />
-          </View>
-
-          <SecondaryButton
-            title="Continue with Google"
-            onPress={handleGoogle}
-            loading={googleSubmitting}
-            disabled={submitting}
-          />
-        </View>
+        )}
       </GlassCard>
 
-      <AuthFooter
-        prompt="Don't have an account?"
-        actionLabel="Sign Up"
-        onPress={() => router.push('/register')}
-      />
+      {phase === 'input' ? (
+        <AuthFooter
+          prompt="Don't have an account?"
+          actionLabel="Sign Up"
+          onPress={() => router.push('/register')}
+        />
+      ) : null}
     </AuthScreen>
   );
 }
@@ -215,5 +293,15 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontSize: 12,
     fontWeight: '500',
+  },
+  googleRow: {
+    alignItems: 'center',
+    paddingTop: Spacing.two,
+  },
+  googleText: {
+    color: '#4B5563',
+    fontSize: 13,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
 });
