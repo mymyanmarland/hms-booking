@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import * as Device from 'expo-device';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useSession } from '@/lib/auth/session';
+import { useAuthContext } from '@/lib/auth/provider';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -30,19 +31,20 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
-  const { session, signOut } = useSession();
-  const email = session.status === 'authenticated' ? session.user?.email : null;
+  const router = useRouter();
+  const { user, signOut } = useAuthContext();
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.signedInRow}>
           <ThemedText type="small">
-            {email ? `Signed in as ${email}` : 'Signed in'}
+            {user ? `Signed in as ${user.email}` : 'Signed in'}
           </ThemedText>
           <Pressable
             onPress={() => {
               void signOut();
+              router.replace('/login');
             }}
             hitSlop={Spacing.two}>
             {({ pressed }) => (
@@ -56,18 +58,18 @@ export default function HomeScreen() {
         <ThemedView style={styles.heroSection}>
           <AnimatedIcon />
           <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
+            HMS Booking
           </ThemedText>
         </ThemedView>
 
         <ThemedText type="code" style={styles.code}>
-          get started
+          Hotel Management System
         </ThemedText>
 
         <ThemedView type="backgroundElement" style={styles.stepContainer}>
           <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+            title="Welcome"
+            hint={<ThemedText type="code">{user?.name ?? 'User'}</ThemedText>}
           />
           <HintRow title="Dev tools" hint={getDevMenuHint()} />
           <HintRow

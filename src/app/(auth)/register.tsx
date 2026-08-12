@@ -19,8 +19,7 @@ import { GlassCard } from '@/components/auth/GlassCard';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { SecondaryButton } from '@/components/auth/SecondaryButton';
 import { Spacing } from '@/constants/theme';
-import { authClient } from '@/lib/auth/client';
-import { useSession } from '@/lib/auth/session';
+import { useAuthContext } from '@/lib/auth/provider';
 import {
   hasErrors,
   validateRegister,
@@ -29,7 +28,7 @@ import {
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const { refresh } = useSession();
+  const { signUp: authSignUp, refreshSession } = useAuthContext();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,17 +49,13 @@ export default function RegisterScreen() {
 
     setSubmitting(true);
     try {
-      const result = await authClient.signUp.email({
-        email: email.trim(),
-        password,
-        name: name.trim(),
-      });
+      const result = await authSignUp(email.trim(), password, name.trim());
       if (result?.error) {
         setFormError(result.error.message ?? 'Unable to create account');
         return;
       }
-      await refresh();
-      router.replace('/index');
+      await refreshSession();
+      router.replace('/');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to create account. Try again.');
     } finally {
@@ -72,13 +67,8 @@ export default function RegisterScreen() {
     setFormError(null);
     setGoogleSubmitting(true);
     try {
-      const result = await authClient.signIn.social({ provider: 'google' });
-      if (result?.error) {
-        setFormError(result.error.message ?? 'Google sign-in failed');
-        return;
-      }
-      await refresh();
-      router.replace('/index');
+      // Google sign-in would require proper OAuth setup
+      setFormError('Google sign-in not configured yet');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Google sign-in failed');
     } finally {
@@ -181,7 +171,7 @@ export default function RegisterScreen() {
             <AuthFooter
               prompt="Already have an account?"
               actionLabel="Sign in"
-              onPress={() => router.replace('/auth/login')}
+              onPress={() => router.replace('/login')}
             />
           </ScrollView>
         </KeyboardAvoidingView>

@@ -91,7 +91,7 @@ export default function ForgotPasswordScreen() {
                   loading={submitting}
                 />
 
-                <Text style={styles.backLink} onPress={() => router.replace('/auth/login')}>
+                <Text style={styles.backLink} onPress={() => router.replace('/login')}>
                   Back to login
                 </Text>
               </View>

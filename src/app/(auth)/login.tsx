@@ -19,8 +19,7 @@ import { GlassCard } from '@/components/auth/GlassCard';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { SecondaryButton } from '@/components/auth/SecondaryButton';
 import { Spacing } from '@/constants/theme';
-import { authClient } from '@/lib/auth/client';
-import { useSession } from '@/lib/auth/session';
+import { useAuthContext } from '@/lib/auth/provider';
 import {
   hasErrors,
   validateLogin,
@@ -29,7 +28,7 @@ import {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { refresh } = useSession();
+  const { signIn: authSignIn, refreshSession } = useAuthContext();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,16 +46,13 @@ export default function LoginScreen() {
 
     setSubmitting(true);
     try {
-      const result = await authClient.signIn.email({
-        email: email.trim(),
-        password,
-      });
+      const result = await authSignIn(email.trim(), password);
       if (result?.error) {
         setFormError(result.error.message ?? 'Invalid email or password');
         return;
       }
-      await refresh();
-      router.replace('/index');
+      await refreshSession();
+      router.replace('/');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to sign in. Try again.');
     } finally {
@@ -68,13 +64,8 @@ export default function LoginScreen() {
     setFormError(null);
     setGoogleSubmitting(true);
     try {
-      const result = await authClient.signIn.social({ provider: 'google' });
-      if (result?.error) {
-        setFormError(result.error.message ?? 'Google sign-in failed');
-        return;
-      }
-      await refresh();
-      router.replace('/index');
+      // Google sign-in would require proper OAuth setup
+      setFormError('Google sign-in not configured yet');
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Google sign-in failed');
     } finally {
@@ -133,7 +124,7 @@ export default function LoginScreen() {
                 />
 
                 <View style={styles.forgotRow}>
-                  <Link href="/auth/forgot-password" asChild>
+                  <Link href="/forgot-password" asChild>
                     <Pressable hitSlop={Spacing.two}>
                       {({ pressed }) => (
                         <Text style={[styles.forgot, pressed && styles.linkPressed]}>
@@ -171,7 +162,7 @@ export default function LoginScreen() {
             <AuthFooter
               prompt="Don't have an account?"
               actionLabel="Sign Up"
-              onPress={() => router.push('/auth/register')}
+              onPress={() => router.push('/register')}
             />
           </ScrollView>
         </KeyboardAvoidingView>
