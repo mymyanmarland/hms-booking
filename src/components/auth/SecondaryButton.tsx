@@ -2,6 +2,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 
+const BRAND = '#1a2a6c';
+
 interface SecondaryButtonProps {
   title: string;
   onPress: () => void;
@@ -21,7 +23,7 @@ export function SecondaryButton({ title, onPress, loading = false, disabled = fa
         isDisabled && styles.disabled,
       ]}>
       {loading ? (
-        <ActivityIndicator color="#FFFFFF" />
+        <ActivityIndicator color={BRAND} />
       ) : (
         <Text style={styles.text}>{title}</Text>
       )}
@@ -31,14 +33,14 @@ export function SecondaryButton({ title, onPress, loading = false, disabled = fa
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: 'transparent',
+    backgroundColor: '#FFFFFF',
     paddingVertical: Spacing.three,
     borderRadius: Spacing.three,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: '#D1D5DB',
   },
   pressed: {
     opacity: 0.7,
@@ -47,7 +49,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
-    color: '#FFFFFF',
+    color: BRAND,
     fontSize: 15,
     fontWeight: '600',
   },

@@ -17,9 +17,9 @@ export function GlassCard({ style, children, ...rest }: GlassCardProps) {
 const styles = StyleSheet.create({
   card: {
     borderRadius: Spacing.four,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: '#E5E7EB',
     padding: Spacing.four,
   },
   inner: {

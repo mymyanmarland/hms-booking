@@ -30,11 +30,11 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.three,
   },
   prompt: {
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#4B5563',
     fontSize: 14,
   },
   action: {
-    color: '#FFFFFF',
+    color: '#1a2a6c',
     fontSize: 14,
     fontWeight: '700',
     textDecorationLine: 'underline',

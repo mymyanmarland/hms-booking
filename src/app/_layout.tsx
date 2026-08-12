@@ -1,20 +1,29 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/lib/auth/provider';
 
+// Lock text scaling so system font-size changes don't break the UI layout.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const RNText = Text as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const RNTextInput = TextInput as any;
+if (RNText.defaultProps == null) RNText.defaultProps = {};
+if (RNText.defaultProps.allowFontScaling !== false) RNText.defaultProps.allowFontScaling = false;
+if (RNTextInput.defaultProps == null) RNTextInput.defaultProps = {};
+if (RNTextInput.defaultProps.allowFontScaling !== false) RNTextInput.defaultProps.allowFontScaling = false;
+
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+        <StatusBar style="dark" />
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: '#0a0a0a' },
+            contentStyle: { backgroundColor: '#FFFFFF' },
           }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)/login" options={{ headerShown: false, presentation: 'modal' }} />

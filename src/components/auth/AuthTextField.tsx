@@ -5,7 +5,7 @@ import { Spacing } from '@/constants/theme';
 
 interface AuthTextFieldProps extends TextInputProps {
   label?: string;
-  error?: string[];
+  error?: string | string[];
   rightAdornment?: React.ReactNode;
 }
 
@@ -16,7 +16,7 @@ export function AuthTextField({ label, error, style, rightAdornment, ...rest }: 
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={[styles.inputWrapper, errorMessage ? styles.inputError : null]}>
         <TextInput
-          placeholderTextColor="rgba(255, 255, 255, 0.5)"
+          placeholderTextColor="#9CA3AF"
           style={[styles.input, style]}
           {...rest}
         />
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   label: {
-    color: '#FFFFFF',
+    color: '#111827',
     fontSize: 13,
     fontWeight: '600',
     marginLeft: Spacing.one,
@@ -40,25 +40,25 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#F9FAFB',
     borderRadius: Spacing.three,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: '#E5E7EB',
     paddingHorizontal: Spacing.three,
     minHeight: 48,
   },
   inputError: {
-    borderColor: '#FF8A8A',
-    backgroundColor: 'rgba(255, 138, 138, 0.15)',
+    borderColor: '#DC2626',
+    backgroundColor: '#FEF2F2',
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
+    color: '#111827',
     fontSize: 15,
     paddingVertical: Spacing.two,
   },
   errorText: {
-    color: '#FF8A8A',
+    color: '#DC2626',
     fontSize: 12,
     marginLeft: Spacing.one,
   },
