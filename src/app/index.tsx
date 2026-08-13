@@ -34,7 +34,13 @@ export default function HomeScreen() {
   const { user, isLoading, signOut } = useAuthContext();
 
   if (isLoading) {
-    return null;
+    return (
+      <ThemedView style={styles.loadingContainer}>
+        <ThemedText type="default" style={styles.loadingText}>
+          Connecting…
+        </ThemedText>
+      </ThemedView>
+    );
   }
 
   if (!user) {
@@ -101,6 +107,14 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingBottom: BottomTabInset + Spacing.three,
     maxWidth: MaxContentWidth,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    textAlign: 'center',
   },
   signedInRow: {
     flexDirection: 'row',
