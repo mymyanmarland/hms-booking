@@ -95,7 +95,7 @@ export async function requestForgotPasswordOtp(email: string) {
 export async function resetPasswordWithOtp(args: {
   email: string;
   otp: string;
-  newPassword: string;
+  password: string;
 }) {
   return authClient.$fetch('/email-otp/reset-password', {
     method: 'POST',

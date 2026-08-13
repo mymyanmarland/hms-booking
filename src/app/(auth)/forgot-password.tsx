@@ -59,11 +59,11 @@ export default function ForgotPasswordScreen() {
     }
   }
 
-  async function handleVerify(otp: string, newPassword: string) {
+  async function handleVerify(otp: string, password: string) {
     const result = await performForgotPasswordReset(
       email.trim(),
       otp,
-      newPassword
+      password
     );
     if (result.error) {
       return { error: result.error };

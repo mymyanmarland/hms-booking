@@ -15,10 +15,10 @@ import {
 export async function performForgotPasswordReset(
   email: string,
   otp: string,
-  newPassword: string
+  password: string
 ): Promise<{ error?: AuthError }> {
   try {
-    const result = await resetPasswordWithOtp({ email, otp, newPassword });
+    const result = await resetPasswordWithOtp({ email, otp, password });
     if (result.error) {
       return { error: { message: readErrorMessage(result.error) } };
     }

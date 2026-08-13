@@ -17,7 +17,7 @@ interface OtpStepProps {
   onResend: () => Promise<{ error?: { message: string } } | void>;
   onResetPassword?: (
     otp: string,
-    newPassword: string
+    password: string
   ) => Promise<{ error?: { message: string } } | void>;
   onChangeEmail?: () => void;
 }
