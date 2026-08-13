@@ -8,7 +8,6 @@ import { AuthTextField } from '@/components/auth/AuthTextField';
 import { GlassCard } from '@/components/auth/GlassCard';
 import { OtpStep } from '@/components/auth/OtpStep';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
-import { SecondaryButton } from '@/components/auth/SecondaryButton';
 import { Spacing } from '@/constants/theme';
 import { useAuthContext } from '@/lib/auth/provider';
 import {
@@ -53,28 +52,6 @@ export default function LoginScreen() {
       const otpResult = await signInWithOtp(trimmed);
       if (otpResult.error) {
         setFormError(otpResult.error.message ?? 'Could not send sign-in code');
-        return;
-      }
-      setPhase('otp');
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not send sign-in code');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleSendOtp() {
-    setFormError(null);
-    const trimmed = email.trim();
-    if (!trimmed) {
-      setFormError('Enter your email to receive a sign-in code');
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const result = await signInWithOtp(trimmed);
-      if (result.error) {
-        setFormError(result.error.message ?? 'Could not send sign-in code');
         return;
       }
       setPhase('otp');
@@ -186,19 +163,6 @@ export default function LoginScreen() {
               disabled={googleSubmitting}
             />
 
-            <View style={styles.dividerRow}>
-              <View style={styles.divider} />
-              <Text style={styles.dividerText}>or</Text>
-              <View style={styles.divider} />
-            </View>
-
-            <SecondaryButton
-              title="Email me a sign-in code only"
-              onPress={handleSendOtp}
-              loading={submitting}
-              disabled={googleSubmitting}
-            />
-
             <Pressable
               onPress={handleGoogle}
               disabled={googleSubmitting || submitting}
@@ -277,21 +241,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.two,
-  },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  divider: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: '#D1D5DB',
-  },
-  dividerText: {
-    color: '#6B7280',
-    fontSize: 12,
-    fontWeight: '500',
   },
   googleRow: {
     alignItems: 'center',
