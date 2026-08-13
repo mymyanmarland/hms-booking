@@ -38,6 +38,32 @@
       ],
       "expo-image"
     ],
+    "fonts": {
+      "ios": [
+        {
+          "fontFamily": "NotoSansMyanmar-Regular",
+          "fontWeight": "400",
+          "assets": ["./assets/fonts/NotoSansMyanmar-Regular.ttf"]
+        },
+        {
+          "fontFamily": "NotoSansMyanmar-Bold",
+          "fontWeight": "700",
+          "assets": ["./assets/fonts/NotoSansMyanmar-Bold.ttf"]
+        }
+      ],
+      "android": [
+        {
+          "fontFamily": "NotoSansMyanmar-Regular",
+          "fontWeight": "400",
+          "assets": ["./assets/fonts/NotoSansMyanmar-Regular.ttf"]
+        },
+        {
+          "fontFamily": "NotoSansMyanmar-Bold",
+          "fontWeight": "700",
+          "assets": ["./assets/fonts/NotoSansMyanmar-Bold.ttf"]
+        }
+      ]
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

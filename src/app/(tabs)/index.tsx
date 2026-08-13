@@ -10,34 +10,36 @@ import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuthContext } from '@/lib/auth/provider';
+import { useLocale } from '@/lib/i18n/I18nProvider';
 
-function getDevMenuHint() {
+function getDevMenuHint(t: ReturnType<typeof useLocale>['t']) {
   if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+    return <ThemedText type="small">{t('home.devToolsWebHint')}</ThemedText>;
   }
   if (Device.isDevice) {
     return (
       <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
+        {t('home.devToolsDeviceHint')} <ThemedText type="code">m</ThemedText> in terminal
       </ThemedText>
     );
   }
   const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
   return (
     <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
+      {t('home.devToolsSimulatorHint')} <ThemedText type="code">{shortcut}</ThemedText>
     </ThemedText>
   );
 }
 
 export default function HomeScreen() {
   const { user, isLoading, signOut } = useAuthContext();
+  const { t } = useLocale();
 
   if (isLoading) {
     return (
       <ThemedView style={styles.loadingContainer}>
         <ThemedText type="default" style={styles.loadingText}>
-          Connecting…
+          {t('home.connecting')}
         </ThemedText>
       </ThemedView>
     );
@@ -51,7 +53,9 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.signedInRow}>
-          <ThemedText type="small">Signed in as {user.email}</ThemedText>
+          <ThemedText type="small">
+            {t('profile.signedInAs')} {user.email}
+          </ThemedText>
           <Pressable
             onPress={() => {
               void signOut();
@@ -59,7 +63,7 @@ export default function HomeScreen() {
             hitSlop={Spacing.two}>
             {({ pressed }) => (
               <ThemedText type="linkPrimary" style={pressed && styles.linkPressed}>
-                Sign out
+                {t('profile.logout')}
               </ThemedText>
             )}
           </Pressable>
@@ -68,22 +72,26 @@ export default function HomeScreen() {
         <ThemedView style={styles.heroSection}>
           <AnimatedIcon />
           <ThemedText type="title" style={styles.title}>
-            HMS Booking
+            {t('home.title')}
           </ThemedText>
         </ThemedView>
 
         <ThemedText type="code" style={styles.code}>
-          Hotel Management System
+          {t('home.subtitle')}
         </ThemedText>
 
         <ThemedView type="backgroundElement" style={styles.stepContainer}>
           <HintRow
-            title="Welcome"
-            hint={<ThemedText type="code">{user.name}</ThemedText>}
+            title={t('home.welcome')}
+            hint={
+              <ThemedText type="code">
+                {user.name || user.email || t('home.welcomeFallback')}
+              </ThemedText>
+            }
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
+          <HintRow title={t('home.devTools')} hint={getDevMenuHint(t)} />
           <HintRow
-            title="Fresh start"
+            title={t('home.freshStart')}
             hint={<ThemedText type="code">npm run reset-project</ThemedText>}
           />
         </ThemedView>

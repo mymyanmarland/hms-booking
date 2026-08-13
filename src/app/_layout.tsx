@@ -4,6 +4,7 @@ import { Text, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/lib/auth/provider';
+import { I18nProvider } from '@/lib/i18n/I18nProvider';
 
 // Lock text scaling so system font-size changes don't break the UI layout.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,19 +19,21 @@ if (RNTextInput.defaultProps.allowFontScaling !== false) RNTextInput.defaultProp
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: '#FFFFFF' },
-          }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="(auth)/login" options={{ headerShown: false, presentation: 'modal' }} />
-          <Stack.Screen name="(auth)/register" options={{ headerShown: false, presentation: 'modal' }} />
-          <Stack.Screen name="(auth)/forgot-password" options={{ headerShown: false, presentation: 'modal' }} />
-        </Stack>
-      </AuthProvider>
+      <I18nProvider>
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: '#FFFFFF' },
+            }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(auth)/login" options={{ headerShown: false, presentation: 'modal' }} />
+            <Stack.Screen name="(auth)/register" options={{ headerShown: false, presentation: 'modal' }} />
+            <Stack.Screen name="(auth)/forgot-password" options={{ headerShown: false, presentation: 'modal' }} />
+          </Stack>
+        </AuthProvider>
+      </I18nProvider>
     </SafeAreaProvider>
   );
 }

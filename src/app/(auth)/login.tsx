@@ -10,6 +10,7 @@ import { OtpStep } from '@/components/auth/OtpStep';
 import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { Spacing } from '@/constants/theme';
 import { useAuthContext } from '@/lib/auth/provider';
+import { useLocale } from '@/lib/i18n/I18nProvider';
 import {
   hasErrors,
   validateLogin,
@@ -25,6 +26,7 @@ export default function LoginScreen() {
     verifySignInOtp,
     refreshSession,
   } = useAuthContext();
+  const { t } = useLocale();
 
   const [phase, setPhase] = useState<Phase>('input');
   const [email, setEmail] = useState('');
@@ -51,12 +53,12 @@ export default function LoginScreen() {
     try {
       const otpResult = await signInWithOtp(trimmed);
       if (otpResult.error) {
-        setFormError(otpResult.error.message ?? 'Could not send sign-in code');
+        setFormError(otpResult.error.message ?? t('auth.sendCode'));
         return;
       }
       setPhase('otp');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not send sign-in code');
+      setFormError(err instanceof Error ? err.message : t('auth.sendCode'));
     } finally {
       setSubmitting(false);
     }
@@ -80,9 +82,9 @@ export default function LoginScreen() {
     setFormError(null);
     setGoogleSubmitting(true);
     try {
-      setFormError('Google sign-in not configured yet');
+      setFormError(t('auth.googleUnavailable'));
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Google sign-in failed');
+      setFormError(err instanceof Error ? err.message : t('auth.googleUnavailable'));
     } finally {
       setGoogleSubmitting(false);
     }
@@ -91,16 +93,16 @@ export default function LoginScreen() {
   return (
     <AuthScreen>
       <View style={styles.header}>
-        <Text style={styles.brand}>HMS Booking</Text>
+        <Text style={styles.brand}>{t('auth.brand')}</Text>
       </View>
 
       <GlassCard>
         <View style={styles.titleBlock}>
           <Text style={styles.title}>
-            {phase === 'otp' ? 'Enter your code' : 'Welcome back'}
+            {phase === 'otp' ? t('auth.enterCode') : t('auth.welcomeBack')}
           </Text>
           <Text style={styles.subtitle}>
-            {phase === 'otp' ? 'Confirm via email code' : 'Login to continue'}
+            {phase === 'otp' ? t('auth.confirmViaEmail') : t('auth.loginSubtitle')}
           </Text>
         </View>
 
@@ -115,7 +117,7 @@ export default function LoginScreen() {
         ) : (
           <View style={styles.form}>
             <AuthTextField
-              label="Email"
+              label={t('auth.email')}
               value={email}
               onChangeText={setEmail}
               error={errors.email}
@@ -125,7 +127,7 @@ export default function LoginScreen() {
               textContentType="emailAddress"
             />
             <AuthTextField
-              label="Password"
+              label={t('auth.password')}
               value={password}
               onChangeText={setPassword}
               error={errors.password}
@@ -136,7 +138,7 @@ export default function LoginScreen() {
               rightAdornment={
                 <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={Spacing.two}>
                   <Text style={styles.adornment}>
-                    {showPassword ? 'Hide' : 'Show'}
+                    {showPassword ? t('auth.hide') : t('auth.show')}
                   </Text>
                 </Pressable>
               }
@@ -147,7 +149,7 @@ export default function LoginScreen() {
                 <Pressable hitSlop={Spacing.two}>
                   {({ pressed }) => (
                     <Text style={[styles.forgot, pressed && styles.linkPressed]}>
-                      Forgot password?
+                      {t('auth.forgotPassword')}
                     </Text>
                   )}
                 </Pressable>
@@ -157,7 +159,7 @@ export default function LoginScreen() {
             {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
             <PrimaryButton
-              title="Send sign-in code"
+              title={t('auth.sendCode')}
               onPress={handleSignInSubmit}
               loading={submitting}
               disabled={googleSubmitting}
@@ -170,7 +172,7 @@ export default function LoginScreen() {
               style={styles.googleRow}>
               {({ pressed }) => (
                 <Text style={[styles.googleText, pressed && styles.linkPressed]}>
-                  {googleSubmitting ? 'Opening Google...' : 'Continue with Google'}
+                  {googleSubmitting ? t('auth.googleOpening') : t('auth.googleContinue')}
                 </Text>
               )}
             </Pressable>
@@ -180,8 +182,8 @@ export default function LoginScreen() {
 
       {phase === 'input' ? (
         <AuthFooter
-          prompt="Don't have an account?"
-          actionLabel="Sign Up"
+          prompt={t('auth.dontHaveAccount')}
+          actionLabel={t('auth.signUp')}
           onPress={() => router.push('/register')}
         />
       ) : null}

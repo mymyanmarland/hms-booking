@@ -11,6 +11,7 @@ import { PrimaryButton } from '@/components/auth/PrimaryButton';
 import { SecondaryButton } from '@/components/auth/SecondaryButton';
 import { Spacing } from '@/constants/theme';
 import { useAuthContext } from '@/lib/auth/provider';
+import { useLocale } from '@/lib/i18n/I18nProvider';
 import {
   hasErrors,
   validateRegister,
@@ -22,6 +23,7 @@ type Phase = 'input' | 'otp';
 export default function RegisterScreen() {
   const router = useRouter();
   const { signUp, verifySignUpOtp, refreshSession } = useAuthContext();
+  const { t } = useLocale();
 
   const [phase, setPhase] = useState<Phase>('input');
   const [name, setName] = useState('');
@@ -50,12 +52,12 @@ export default function RegisterScreen() {
     try {
       const result = await signUp(email.trim(), password, name.trim());
       if (result.error) {
-        setFormError(result.error.message ?? 'Unable to create account');
+        setFormError(result.error.message ?? t('auth.unableCreateAccount'));
         return;
       }
       setPhase('otp');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to create account. Try again.');
+      setFormError(err instanceof Error ? err.message : `${t('auth.unableCreateAccount')}. Try again.`);
     } finally {
       setSubmitting(false);
     }
@@ -78,9 +80,9 @@ export default function RegisterScreen() {
     setFormError(null);
     setGoogleSubmitting(true);
     try {
-      setFormError('Google sign-in not configured yet');
+      setFormError(t('auth.googleUnavailable'));
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Google sign-in failed');
+      setFormError(err instanceof Error ? err.message : t('auth.googleUnavailable'));
     } finally {
       setGoogleSubmitting(false);
     }
@@ -89,18 +91,18 @@ export default function RegisterScreen() {
   return (
     <AuthScreen>
       <View style={styles.header}>
-        <Text style={styles.brand}>HMS Booking</Text>
+        <Text style={styles.brand}>{t('auth.brand')}</Text>
       </View>
 
       <GlassCard>
         <View style={styles.titleBlock}>
           <Text style={styles.title}>
-            {phase === 'otp' ? 'Verify your email' : 'Create account'}
+            {phase === 'otp' ? t('auth.verifyEmailTitle') : t('auth.registerTitle')}
           </Text>
           <Text style={styles.subtitle}>
             {phase === 'otp'
-              ? `We sent a 6-digit code to ${email.trim()}`
-              : 'Sign up to start booking'}
+              ? `${t('auth.codeSentTo')} ${email.trim()}`
+              : t('auth.registerSubtitle')}
           </Text>
         </View>
 
@@ -115,7 +117,7 @@ export default function RegisterScreen() {
         ) : (
           <View style={styles.form}>
             <AuthTextField
-              label="Full name"
+              label={t('auth.name')}
               value={name}
               onChangeText={setName}
               error={errors.name}
@@ -124,7 +126,7 @@ export default function RegisterScreen() {
               textContentType="name"
             />
             <AuthTextField
-              label="Email"
+              label={t('auth.email')}
               value={email}
               onChangeText={setEmail}
               error={errors.email}
@@ -134,7 +136,7 @@ export default function RegisterScreen() {
               textContentType="emailAddress"
             />
             <AuthTextField
-              label="Password"
+              label={t('auth.password')}
               value={password}
               onChangeText={setPassword}
               error={errors.password}
@@ -145,13 +147,13 @@ export default function RegisterScreen() {
               rightAdornment={
                 <Pressable onPress={() => setShowPassword((s) => !s)} hitSlop={Spacing.two}>
                   <Text style={styles.adornment}>
-                    {showPassword ? 'Hide' : 'Show'}
+                    {showPassword ? t('auth.hide') : t('auth.show')}
                   </Text>
                 </Pressable>
               }
             />
             <AuthTextField
-              label="Confirm password"
+              label={t('auth.confirmPassword')}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               error={errors.confirmPassword}
@@ -163,7 +165,7 @@ export default function RegisterScreen() {
             {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
             <PrimaryButton
-              title="Create account"
+              title={t('auth.createAccount')}
               onPress={handleSubmit}
               loading={submitting}
               disabled={googleSubmitting}
@@ -176,7 +178,7 @@ export default function RegisterScreen() {
             </View>
 
             <SecondaryButton
-              title="Continue with Google"
+              title={t('auth.googleContinue')}
               onPress={handleGoogle}
               loading={googleSubmitting}
               disabled={submitting}
@@ -187,8 +189,8 @@ export default function RegisterScreen() {
 
       {phase === 'input' ? (
         <AuthFooter
-          prompt="Already have an account?"
-          actionLabel="Sign in"
+          prompt={t('auth.haveAccount')}
+          actionLabel={t('auth.signIn')}
           onPress={() => router.replace('/login')}
         />
       ) : null}

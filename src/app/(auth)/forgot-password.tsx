@@ -12,6 +12,7 @@ import {
   performForgotPasswordReset,
   useAuthContext,
 } from '@/lib/auth/provider';
+import { useLocale } from '@/lib/i18n/I18nProvider';
 import {
   hasErrors,
   validateEmail,
@@ -23,6 +24,7 @@ type Phase = 'input' | 'otp';
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { forgotPassword } = useAuthContext();
+  const { t } = useLocale();
 
   const [phase, setPhase] = useState<Phase>('input');
   const [email, setEmail] = useState('');
@@ -41,19 +43,19 @@ export default function ForgotPasswordScreen() {
     const next = validateEmail(trimmed);
     setErrors(next);
     if (hasErrors(next)) {
-      setFormError(next.email?.[0] ?? 'Enter a valid email address');
+      setFormError(next.email?.[0] ?? t('auth.invalidEmail'));
       return;
     }
     setSubmitting(true);
     try {
       const result = await forgotPassword(trimmed);
       if (result.error) {
-        setFormError(result.error.message ?? 'Could not send reset code');
+        setFormError(result.error.message ?? t('auth.unableSendReset'));
         return;
       }
       setPhase('otp');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not send reset code');
+      setFormError(err instanceof Error ? err.message : t('auth.unableSendReset'));
     } finally {
       setSubmitting(false);
     }
@@ -79,18 +81,16 @@ export default function ForgotPasswordScreen() {
   return (
     <AuthScreen>
       <View style={styles.header}>
-        <Text style={styles.brand}>HMS Booking</Text>
+        <Text style={styles.brand}>{t('auth.brand')}</Text>
       </View>
 
       <GlassCard>
         <View style={styles.titleBlock}>
           <Text style={styles.title}>
-            {phase === 'otp' ? 'Reset your password' : 'Forgot password?'}
+            {phase === 'otp' ? t('auth.forgotOtpTitle') : t('auth.forgotTitle')}
           </Text>
           <Text style={styles.subtitle}>
-            {phase === 'otp'
-              ? 'Enter the code we sent and pick a new password.'
-              : "Enter your email and we'll send you a reset code."}
+            {phase === 'otp' ? t('auth.forgotOtpSubtitle') : t('auth.forgotSubtitle')}
           </Text>
         </View>
 
@@ -105,7 +105,7 @@ export default function ForgotPasswordScreen() {
         ) : (
           <View style={styles.form}>
             <AuthTextField
-              label="Email"
+              label={t('auth.email')}
               value={email}
               onChangeText={setEmail}
               error={errors.email}
@@ -118,7 +118,7 @@ export default function ForgotPasswordScreen() {
             {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
             <PrimaryButton
-              title="Send reset code"
+              title={t('auth.sendResetCode')}
               onPress={handleSendCode}
               loading={submitting}
             />
@@ -127,7 +127,7 @@ export default function ForgotPasswordScreen() {
               onPress={() => router.replace('/login')}
               hitSlop={Spacing.two}
               style={styles.backWrap}>
-              <Text style={styles.backLink}>Back to login</Text>
+              <Text style={styles.backLink}>{t('auth.backToLogin')}</Text>
             </Pressable>
           </View>
         )}

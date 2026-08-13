@@ -14,18 +14,23 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useLocale } from '@/lib/i18n/I18nProvider';
 
 export default function AppTabs() {
+  const { t } = useLocale();
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+            <TabButton>{t('tab.home')}</TabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger
+            name="profile"
+            href={'/profile' as unknown as '/'}
+            asChild>
+            <TabButton>{t('tab.profile')}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

@@ -36,20 +36,32 @@ export const Fonts = Platform.select({
     rounded: 'ui-rounded',
     /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
+    myanmarRegular: 'NotoSansMyanmar-Regular',
+    myanmarBold: 'NotoSansMyanmar-Bold',
   },
   default: {
     sans: 'normal',
     serif: 'serif',
     rounded: 'normal',
     mono: 'monospace',
+    myanmarRegular: 'NotoSansMyanmar-Regular',
+    myanmarBold: 'NotoSansMyanmar-Bold',
   },
   web: {
     sans: 'var(--font-display)',
     serif: 'var(--font-serif)',
     rounded: 'var(--font-rounded)',
     mono: 'var(--font-mono)',
+    myanmarRegular: 'NotoSansMyanmar-Regular',
+    myanmarBold: 'NotoSansMyanmar-Bold',
   },
 });
+
+/** Font family to use for Myanmar-script text regardless of current locale. */
+export const MyanmarFonts = {
+  regular: Fonts?.myanmarRegular ?? 'NotoSansMyanmar-Regular',
+  bold: Fonts?.myanmarBold ?? 'NotoSansMyanmar-Bold',
+} as const;
 
 export const Spacing = {
   half: 2,
