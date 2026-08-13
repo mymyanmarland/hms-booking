@@ -22,7 +22,6 @@ type Phase = 'input' | 'otp';
 export default function LoginScreen() {
   const router = useRouter();
   const {
-    signIn,
     signInWithOtp,
     verifySignInOtp,
     refreshSession,
@@ -48,17 +47,17 @@ export default function LoginScreen() {
     setErrors(next);
     if (hasErrors(next)) return;
 
+    const trimmed = email.trim();
     setSubmitting(true);
     try {
-      const result = await signIn(email.trim(), password);
-      if (result.error) {
-        setFormError(result.error.message ?? 'Invalid email or password');
+      const otpResult = await signInWithOtp(trimmed);
+      if (otpResult.error) {
+        setFormError(otpResult.error.message ?? 'Could not send sign-in code');
         return;
       }
-      await refreshSession();
-      router.replace('/');
+      setPhase('otp');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to sign in. Try again.');
+      setFormError(err instanceof Error ? err.message : 'Could not send sign-in code');
     } finally {
       setSubmitting(false);
     }
@@ -181,7 +180,7 @@ export default function LoginScreen() {
             {formError ? <Text style={styles.formError}>{formError}</Text> : null}
 
             <PrimaryButton
-              title="Log in"
+              title="Send sign-in code"
               onPress={handleSignInSubmit}
               loading={submitting}
               disabled={googleSubmitting}
@@ -194,7 +193,7 @@ export default function LoginScreen() {
             </View>
 
             <SecondaryButton
-              title="Email me a sign-in code"
+              title="Email me a sign-in code only"
               onPress={handleSendOtp}
               loading={submitting}
               disabled={googleSubmitting}

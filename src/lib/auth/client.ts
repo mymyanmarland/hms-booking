@@ -32,12 +32,12 @@ export { API_BASE_URL };
 
 /**
  * Send a sign-in OTP to the user's email (no password required).
- * Hits POST /sign-in/email-otp on the server with the `send` flag.
+ * Hits POST /email-otp/send-verification-otp with type='sign-in'.
  */
 export async function sendSignInOtp(email: string) {
-  return authClient.$fetch('/sign-in/email-otp', {
+  return authClient.$fetch('/email-otp/send-verification-otp', {
     method: 'POST',
-    body: { email, send: true },
+    body: { email, type: 'sign-in' },
   });
 }
 
