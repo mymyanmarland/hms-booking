@@ -31,6 +31,7 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)/login" options={{ headerShown: false, presentation: 'modal' }} />
             <Stack.Screen name="(auth)/register" options={{ headerShown: false, presentation: 'modal' }} />
             <Stack.Screen name="(auth)/forgot-password" options={{ headerShown: false, presentation: 'modal' }} />
+            <Stack.Screen name="booking" options={{ headerShown: false, presentation: 'modal' }} />
           </Stack>
         </AuthProvider>
       </I18nProvider>
