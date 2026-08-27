@@ -1,6 +1,6 @@
 /**
  * Payment Form Component
- * Card input form with Zod validation
+ * Card OR Cash payment with Zod validation
  */
 
 import { useForm, Controller } from 'react-hook-form';
@@ -42,10 +42,13 @@ export function PaymentForm({ onSubmit, isLoading }: PaymentFormProps) {
   const {
     control,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
+      method: 'CARD',
       cardNumber: '',
       cardExpiry: '',
       cardCvv: '',
@@ -53,137 +56,221 @@ export function PaymentForm({ onSubmit, isLoading }: PaymentFormProps) {
     },
   });
 
+  const selectedMethod = watch('method');
+
   return (
     <View style={styles.container}>
       <View style={styles.section}>
         <View style={styles.header}>
-          <Icon name="CreditCard" size={24} color={Colors.light.text} />
+          <Icon name="Wallet" size={24} color={Colors.light.text} />
           <ThemedText type="default" style={styles.sectionTitle}>
-            Card Details
+            Payment Method
           </ThemedText>
         </View>
 
-        <View style={styles.field}>
-          <ThemedText type="small" style={styles.label}>
-            Card Number
-          </ThemedText>
-          <Controller
-            control={control}
-            name="cardNumber"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextInput
-                style={[styles.input, errors.cardNumber && styles.inputError]}
-                placeholder="1234 5678 9012 3456"
-                placeholderTextColor={Colors.light.textSecondary}
-                onBlur={onBlur}
-                onChangeText={(text) => onChange(formatCardNumber(text))}
-                value={value}
-                keyboardType="numeric"
-                maxLength={19}
-                autoCapitalize="none"
-              />
-            )}
-          />
-          {errors.cardNumber && (
-            <ThemedText type="small" style={styles.error}>
-              {errors.cardNumber.message}
+        <View style={styles.methodRow}>
+          <Pressable
+            onPress={() => setValue('method', 'CARD', { shouldValidate: false })}
+            style={({ pressed }) => [
+              styles.methodOption,
+              selectedMethod === 'CARD' && styles.methodOptionActive,
+              pressed && styles.methodOptionPressed,
+            ]}>
+            <Icon
+              name="CreditCard"
+              size={20}
+              color={selectedMethod === 'CARD' ? '#ffffff' : Colors.light.text}
+            />
+            <ThemedText
+              type="default"
+              style={[
+                styles.methodLabel,
+                selectedMethod === 'CARD' && styles.methodLabelActive,
+              ]}>
+              Card
             </ThemedText>
-          )}
+          </Pressable>
+
+          <Pressable
+            onPress={() => setValue('method', 'CASH', { shouldValidate: false })}
+            style={({ pressed }) => [
+              styles.methodOption,
+              selectedMethod === 'CASH' && styles.methodOptionActive,
+              pressed && styles.methodOptionPressed,
+            ]}>
+            <Icon
+              name="Banknote"
+              size={20}
+              color={selectedMethod === 'CASH' ? '#ffffff' : Colors.light.text}
+            />
+            <ThemedText
+              type="default"
+              style={[
+                styles.methodLabel,
+                selectedMethod === 'CASH' && styles.methodLabelActive,
+              ]}>
+              Cash
+            </ThemedText>
+          </Pressable>
         </View>
 
-        <View style={styles.row}>
-          <View style={[styles.field, { flex: 1 }]}>
+        {selectedMethod === 'CASH' && (
+          <View style={styles.cashNote}>
+            <Icon name="Info" size={16} color={Colors.light.textSecondary} />
+            <ThemedText type="small" style={styles.cashNoteText}>
+              Pay at the front desk during check-in. Your booking will be
+              confirmed now and payment collected on arrival.
+            </ThemedText>
+          </View>
+        )}
+      </View>
+
+      {selectedMethod === 'CARD' && (
+        <View style={styles.section}>
+          <View style={styles.header}>
+            <Icon name="CreditCard" size={24} color={Colors.light.text} />
+            <ThemedText type="default" style={styles.sectionTitle}>
+              Card Details
+            </ThemedText>
+          </View>
+
+          <View style={styles.field}>
             <ThemedText type="small" style={styles.label}>
-              Expiry Date
+              Card Number
             </ThemedText>
             <Controller
               control={control}
-              name="cardExpiry"
+              name="cardNumber"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextInput
-                  style={[styles.input, errors.cardExpiry && styles.inputError]}
-                  placeholder="MM/YY"
+                  style={[styles.input, errors.cardNumber && styles.inputError]}
+                  placeholder="1234 5678 9012 3456"
                   placeholderTextColor={Colors.light.textSecondary}
                   onBlur={onBlur}
-                  onChangeText={(text) => onChange(formatExpiry(text))}
+                  onChangeText={(text) => onChange(formatCardNumber(text))}
                   value={value}
                   keyboardType="numeric"
-                  maxLength={5}
+                  maxLength={19}
+                  autoCapitalize="none"
                 />
               )}
             />
-            {errors.cardExpiry && (
+            {errors.cardNumber && (
               <ThemedText type="small" style={styles.error}>
-                {errors.cardExpiry.message}
+                {errors.cardNumber.message}
               </ThemedText>
             )}
           </View>
 
-          <View style={[styles.field, { flex: 1 }]}>
+          <View style={styles.row}>
+            <View style={[styles.field, { flex: 1 }]}>
+              <ThemedText type="small" style={styles.label}>
+                Expiry Date
+              </ThemedText>
+              <Controller
+                control={control}
+                name="cardExpiry"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <TextInput
+                    style={[styles.input, errors.cardExpiry && styles.inputError]}
+                    placeholder="MM/YY"
+                    placeholderTextColor={Colors.light.textSecondary}
+                    onBlur={onBlur}
+                    onChangeText={(text) => onChange(formatExpiry(text))}
+                    value={value}
+                    keyboardType="numeric"
+                    maxLength={5}
+                  />
+                )}
+              />
+              {errors.cardExpiry && (
+                <ThemedText type="small" style={styles.error}>
+                  {errors.cardExpiry.message}
+                </ThemedText>
+              )}
+            </View>
+
+            <View style={[styles.field, { flex: 1 }]}>
+              <ThemedText type="small" style={styles.label}>
+                CVV
+              </ThemedText>
+              <Controller
+                control={control}
+                name="cardCvv"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <TextInput
+                    style={[styles.input, errors.cardCvv && styles.inputError]}
+                    placeholder="123"
+                    placeholderTextColor={Colors.light.textSecondary}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                    keyboardType="numeric"
+                    maxLength={4}
+                    secureTextEntry
+                  />
+                )}
+              />
+              {errors.cardCvv && (
+                <ThemedText type="small" style={styles.error}>
+                  {errors.cardCvv.message}
+                </ThemedText>
+              )}
+            </View>
+          </View>
+
+          <View style={styles.field}>
             <ThemedText type="small" style={styles.label}>
-              CVV
+              Cardholder Name
             </ThemedText>
             <Controller
               control={control}
-              name="cardCvv"
+              name="cardName"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextInput
-                  style={[styles.input, errors.cardCvv && styles.inputError]}
-                  placeholder="123"
+                  style={[styles.input, errors.cardName && styles.inputError]}
+                  placeholder="John Doe"
                   placeholderTextColor={Colors.light.textSecondary}
                   onBlur={onBlur}
                   onChangeText={onChange}
                   value={value}
-                  keyboardType="numeric"
-                  maxLength={4}
-                  secureTextEntry
+                  autoCapitalize="words"
                 />
               )}
             />
-            {errors.cardCvv && (
+            {errors.cardName && (
               <ThemedText type="small" style={styles.error}>
-                {errors.cardCvv.message}
+                {errors.cardName.message}
               </ThemedText>
             )}
           </View>
         </View>
-
-        <View style={styles.field}>
-          <ThemedText type="small" style={styles.label}>
-            Cardholder Name
-          </ThemedText>
-          <Controller
-            control={control}
-            name="cardName"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextInput
-                style={[styles.input, errors.cardName && styles.inputError]}
-                placeholder="John Doe"
-                placeholderTextColor={Colors.light.textSecondary}
-                onBlur={onBlur}
-                onChangeText={onChange}
-                value={value}
-                autoCapitalize="words"
-              />
-            )}
-          />
-          {errors.cardName && (
-            <ThemedText type="small" style={styles.error}>
-              {errors.cardName.message}
-            </ThemedText>
-          )}
-        </View>
-      </View>
+      )}
 
       <View style={styles.securityNote}>
         <Icon name="Lock" size={14} color={Colors.light.textSecondary} />
         <ThemedText type="small" style={styles.securityText}>
-          Your payment information is encrypted and secure
+          {selectedMethod === 'CARD'
+            ? 'Your payment information is encrypted and secure'
+            : 'Your booking will be confirmed once submitted'}
         </ThemedText>
       </View>
 
       <Pressable
-        onPress={handleSubmit(onSubmit)}
+        onPress={(e) => {
+          e.persist?.();
+          handleSubmit(
+            (data) => onSubmit(data),
+            (validationErrors) => {
+              if (__DEV__) {
+                console.warn(
+                  '[PaymentForm] validation failed:',
+                  Object.keys(validationErrors),
+                );
+              }
+            },
+          )();
+        }}
         disabled={isLoading}
         style={({ pressed }) => [
           styles.submitButton,
@@ -214,6 +301,51 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontWeight: '600',
     fontSize: 18,
+  },
+  methodRow: {
+    flexDirection: 'row',
+    gap: Spacing.three,
+    marginBottom: Spacing.two,
+  },
+  methodOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    paddingVertical: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Colors.light.backgroundElement,
+    backgroundColor: '#ffffff',
+  },
+  methodOptionActive: {
+    backgroundColor: '#2563eb',
+    borderColor: '#2563eb',
+  },
+  methodOptionPressed: {
+    opacity: 0.85,
+  },
+  methodLabel: {
+    fontWeight: '600',
+  },
+  methodLabelActive: {
+    color: '#ffffff',
+  },
+  cashNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    backgroundColor: Colors.light.backgroundElement,
+    padding: Spacing.three,
+    borderRadius: Radii.sm,
+    marginTop: Spacing.two,
+  },
+  cashNoteText: {
+    color: Colors.light.textSecondary,
+    flex: 1,
+    lineHeight: 20,
   },
   row: {
     flexDirection: 'row',

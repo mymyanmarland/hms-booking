@@ -57,6 +57,7 @@ export interface BookingRequest {
   guestEmail: string;
   guestPhone?: string;
   specialRequests?: string;
+  paymentMethod?: 'CARD' | 'CASH';
 }
 
 export interface BookingResult {

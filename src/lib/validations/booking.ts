@@ -70,29 +70,78 @@ export const guestInfoSchema = z.object({
 export type GuestInfoFormValues = z.infer<typeof guestInfoSchema>;
 
 /**
- * Payment form schema (card details)
+ * Payment form schema (card details + payment method)
+ *
+ * `method` chooses how the guest is paying:
+ * - "CARD": cardNumber, cardExpiry, cardCvv, cardName are required.
+ * - "CASH": card fields are skipped (the guest pays at the front desk).
  */
-export const paymentSchema = z.object({
-  cardNumber: z
-    .string()
-    .trim()
-    .min(13, 'Card number is too short')
-    .max(19, 'Card number is too long')
-    .regex(/^[\d\s]+$/, 'Invalid card number'),
-  cardExpiry: z
-    .string()
-    .trim()
-    .regex(/^\d{2}\/\d{2}$/, 'Invalid expiry date format (MM/YY)'),
-  cardCvv: z
-    .string()
-    .trim()
-    .min(3, 'CVV is too short')
-    .max(4, 'CVV is too long')
-    .regex(/^\d+$/, 'CVV must be numbers only'),
-  cardName: z
-    .string()
-    .trim()
-    .min(1, 'Cardholder name is required'),
-});
+export const paymentSchema = z
+  .object({
+    method: z.enum(['CARD', 'CASH']),
+    cardNumber: z.string().trim(),
+    cardExpiry: z.string().trim(),
+    cardCvv: z.string().trim(),
+    cardName: z.string().trim(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.method !== 'CARD') return;
+
+    if (data.cardNumber.replace(/\s+/g, '').length < 13) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardNumber'],
+        message: 'Card number is too short',
+      });
+    } else if (data.cardNumber.length > 19) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardNumber'],
+        message: 'Card number is too long',
+      });
+    } else if (!/^[\d\s]+$/.test(data.cardNumber)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardNumber'],
+        message: 'Invalid card number',
+      });
+    }
+
+    if (!/^\d{2}\/\d{2}$/.test(data.cardExpiry)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardExpiry'],
+        message: 'Invalid expiry date format (MM/YY)',
+      });
+    }
+
+    if (data.cardCvv.length < 3) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardCvv'],
+        message: 'CVV is too short',
+      });
+    } else if (data.cardCvv.length > 4) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardCvv'],
+        message: 'CVV is too long',
+      });
+    } else if (!/^\d+$/.test(data.cardCvv)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardCvv'],
+        message: 'CVV must be numbers only',
+      });
+    }
+
+    if (data.cardName.trim().length < 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['cardName'],
+        message: 'Cardholder name is required',
+      });
+    }
+  });
 
 export type PaymentFormValues = z.infer<typeof paymentSchema>;

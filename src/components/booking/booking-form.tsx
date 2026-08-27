@@ -180,7 +180,24 @@ export function BookingForm({ onSubmit, isLoading, defaultValues }: BookingFormP
       </View>
 
       <Pressable
-        onPress={handleSubmit(onSubmit)}
+        onPress={(e) => {
+          e.persist?.();
+          handleSubmit(
+            (data) => onSubmit(data),
+            (validationErrors) => {
+              // Validation failed; react-hook-form has already populated `errors`,
+              // which the UI displays inline below each field. Suppress the
+              // unhandled promise rejection so it does not surface in the
+              // Metro / Expo logs.
+              if (__DEV__) {
+                console.warn(
+                  '[BookingForm] validation failed:',
+                  Object.keys(validationErrors),
+                );
+              }
+            },
+          )();
+        }}
         disabled={isLoading}
         style={({ pressed }) => [
           styles.submitButton,

@@ -23,7 +23,10 @@ export type IconName =
   | 'Bed'
   | 'Users'
   | 'X'
-  | 'Menu';
+  | 'Menu'
+  | 'Wallet'
+  | 'Banknote'
+  | 'Info';
 
 const ICON_MAP: Record<IconName, string> = {
   CheckCircle: '✓',
@@ -49,6 +52,9 @@ const ICON_MAP: Record<IconName, string> = {
   Users: '◉',
   X: '×',
   Menu: '≡',
+  Wallet: '◰',
+  Banknote: '$',
+  Info: 'ⓘ',
 };
 
 interface IconProps {

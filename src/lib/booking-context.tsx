@@ -4,7 +4,7 @@
 
 import React, { createContext, useContext, useReducer, type ReactNode } from 'react';
 import type { RoomTypeOption } from '@/lib/api-client';
-import type { SearchFormValues, GuestInfoFormValues } from '@/lib/validations/booking';
+import type { SearchFormValues, GuestInfoFormValues, PaymentFormValues } from '@/lib/validations/booking';
 
 // State types
 interface BookingState {
@@ -12,6 +12,7 @@ interface BookingState {
   availableRooms: RoomTypeOption[];
   selectedRoom: RoomTypeOption | null;
   guestInfo: GuestInfoFormValues | null;
+  paymentInfo: Pick<PaymentFormValues, 'method'> | null;
   bookingResult: { confirmationCode: string; bookingId: string } | null;
   isLoading: boolean;
   error: string | null;
@@ -22,6 +23,7 @@ type BookingAction =
   | { type: 'SET_AVAILABLE_ROOMS'; payload: RoomTypeOption[] }
   | { type: 'SELECT_ROOM'; payload: RoomTypeOption }
   | { type: 'SET_GUEST_INFO'; payload: GuestInfoFormValues }
+  | { type: 'SET_PAYMENT_INFO'; payload: Pick<PaymentFormValues, 'method'> }
   | { type: 'SET_BOOKING_RESULT'; payload: { confirmationCode: string; bookingId: string } }
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_ERROR'; payload: string | null }
@@ -32,6 +34,7 @@ const initialState: BookingState = {
   availableRooms: [],
   selectedRoom: null,
   guestInfo: null,
+  paymentInfo: null,
   bookingResult: null,
   isLoading: false,
   error: null,
@@ -47,6 +50,8 @@ function bookingReducer(state: BookingState, action: BookingAction): BookingStat
       return { ...state, selectedRoom: action.payload };
     case 'SET_GUEST_INFO':
       return { ...state, guestInfo: action.payload };
+    case 'SET_PAYMENT_INFO':
+      return { ...state, paymentInfo: action.payload };
     case 'SET_BOOKING_RESULT':
       return { ...state, bookingResult: action.payload };
     case 'SET_LOADING':

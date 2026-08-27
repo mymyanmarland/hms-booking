@@ -40,9 +40,14 @@ export default function PaymentScreen() {
         guestEmail: state.guestInfo.guestEmail,
         guestPhone: state.guestInfo.guestPhone,
         specialRequests: state.guestInfo.specialRequests,
+        paymentMethod: paymentData.method,
       });
 
       if ('success' in result && result.success) {
+        dispatch({
+          type: 'SET_PAYMENT_INFO',
+          payload: { method: paymentData.method },
+        });
         dispatch({
           type: 'SET_BOOKING_RESULT',
           payload: {
@@ -105,6 +110,15 @@ export default function PaymentScreen() {
               Email
             </ThemedText>
             <ThemedText type="default">{state.guestInfo.guestEmail}</ThemedText>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.summaryRow}>
+            <ThemedText type="small" style={styles.guestLabel}>
+              Payment
+            </ThemedText>
+            <ThemedText type="default">
+              {state.paymentInfo?.method === 'CASH' ? 'Pay at hotel' : 'Card'}
+            </ThemedText>
           </View>
           <View style={styles.divider} />
           <View style={styles.summaryRow}>

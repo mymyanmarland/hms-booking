@@ -172,10 +172,21 @@ export default function ConfirmationScreen() {
 
           <View style={styles.divider} />
 
+          <View style={styles.guestSection}>
+            <ThemedText type="small" style={styles.guestSectionTitle}>
+              Payment Method
+            </ThemedText>
+            <ThemedText type="default" style={styles.guestName}>
+              {state.paymentInfo?.method === 'CASH' ? 'Cash (pay at hotel)' : 'Card'}
+            </ThemedText>
+          </View>
+
+          <View style={styles.divider} />
+
           <View style={styles.totalSection}>
             <ThemedText type="default">Total Paid</ThemedText>
             <ThemedText type="title" style={styles.totalValue}>
-              {totalPrice}
+              {state.paymentInfo?.method === 'CASH' ? `${totalPrice} (due at check-in)` : totalPrice}
             </ThemedText>
           </View>
         </View>
