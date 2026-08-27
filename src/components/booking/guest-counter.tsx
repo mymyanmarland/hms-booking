@@ -20,15 +20,18 @@ function CounterButton({
   onPress,
   disabled,
   children,
+  testID,
 }: {
   onPress: () => void;
   disabled: boolean;
   children: React.ReactNode;
+  testID?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      testID={testID}
       style={({ pressed }) => [
         styles.counterButton,
         disabled && styles.counterButtonDisabled,
@@ -59,7 +62,8 @@ export function GuestCounter({
         <View style={styles.counterContainer}>
           <CounterButton
             onPress={() => onAdultsChange(Math.max(1, adults - 1))}
-            disabled={adults <= 1}>
+            disabled={adults <= 1}
+            testID="adults-minus">
             <Icon name="Minus" size={20} color={adults <= 1 ? '#ccc' : Colors.light.text} />
           </CounterButton>
           <View style={styles.countBox}>
@@ -67,7 +71,8 @@ export function GuestCounter({
           </View>
           <CounterButton
             onPress={() => onAdultsChange(Math.min(6, adults + 1))}
-            disabled={adults >= 6}>
+            disabled={adults >= 6}
+            testID="adults-plus">
             <Icon name="Plus" size={20} color={adults >= 6 ? '#ccc' : Colors.light.text} />
           </CounterButton>
         </View>
@@ -87,7 +92,8 @@ export function GuestCounter({
         <View style={styles.counterContainer}>
           <CounterButton
             onPress={() => onChildrenChange(Math.max(0, children - 1))}
-            disabled={children <= 0}>
+            disabled={children <= 0}
+            testID="children-minus">
             <Icon name="Minus" size={20} color={children <= 0 ? '#ccc' : Colors.light.text} />
           </CounterButton>
           <View style={styles.countBox}>
@@ -95,7 +101,8 @@ export function GuestCounter({
           </View>
           <CounterButton
             onPress={() => onChildrenChange(Math.min(6, children + 1))}
-            disabled={children >= 6}>
+            disabled={children >= 6}
+            testID="children-plus">
             <Icon name="Plus" size={20} color={children >= 6 ? '#ccc' : Colors.light.text} />
           </CounterButton>
         </View>
